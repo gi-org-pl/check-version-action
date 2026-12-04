@@ -1,0 +1,39 @@
+name: version
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+concurrency:
+  group: version-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  version:
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Give a Dependabot title its Conventional Commits type
+        id: title
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [ "$AUTHOR" = 'dependabot[bot]' ] && [[ "$TITLE" != 'chore(deps): '* ]]; then
+            TITLE="chore(deps): $TITLE"
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" -f title="$TITLE" > /dev/null
+          fi
+          echo "title=$TITLE" >> "$GITHUB_OUTPUT"
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the title and work out the next version
+        uses: gi-org-pl/release-action@c468d6c96c33911cf9a88a4666b193f10e072df3 # release-action#2
+        with:
+          title: ${{ steps.title.outputs.title }}
+          dry-run: true
