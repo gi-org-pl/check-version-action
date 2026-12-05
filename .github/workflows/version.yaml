@@ -33,7 +33,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check the title and work out the next version
-        uses: gi-org-pl/release-action@c468d6c96c33911cf9a88a4666b193f10e072df3 # release-action#2
+        uses: gi-org-pl/release-action@838012d8f80c25b4d481769ce027666cbcad88d9 # v1.1.0
         with:
           title: ${{ steps.title.outputs.title }}
           dry-run: true
